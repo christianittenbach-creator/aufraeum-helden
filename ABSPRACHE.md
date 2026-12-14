@@ -9,7 +9,7 @@
 - liste.csv: nr,name,datei_basis,typ,selten (selten = Nr. 40-48)
 - Alle 4 Stufen fertig: 196 WebPs liegen in bilder/
 - Typen neu nach Name/Idee: Sonne 16, Nebel 16, Moos 17 (19 geändert), neue liste.csv in bilder/liste.csv und in der ZIP
-- Lexa live: https://christianittenbach-creator.github.io/lexas-abenteuer/ (lexa-v9)
-- Juli live: https://christianittenbach-creator.github.io/julis-level-up/ (juli-v7, neue Englisch-Vokabeln von Samantha)
+- Lexa live: https://christianittenbach-creator.github.io/lexas-abenteuer/ (lexa-v10, Eltern-Verbindung nimmt Familien-Schlüssel ab 4 Zeichen)
+- Juli live: https://christianittenbach-creator.github.io/julis-level-up/ (juli-v8, neue Englisch-Vokabeln von Samantha; Eltern-Verbindung nimmt Schlüssel ab 4 Zeichen)
 - Lexa/Juli: immer auf der Live-index.html aufbauen, nie auf alten Chat-Kopien
 - Nie Familien-Schlüssel oder Geheimes hier
