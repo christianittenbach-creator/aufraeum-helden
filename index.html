@@ -1023,7 +1023,7 @@ function startCloud(){setInterval(pollMod,4000);document.addEventListener('visib
 function connectCloud(url,key){
   url=String(url||'').trim().replace(/\/+$/,'');key=String(key||'').trim();
   if(!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)/.test(url))return 'Die Adresse sieht nicht richtig aus.';
-  if(!/^[A-Za-z0-9_-]{16,}$/.test(key))return 'Der Schlüssel braucht mindestens 16 Buchstaben oder Zahlen.';
+  if(!/^[A-Za-z0-9_-]{4,}$/.test(key))return 'Der Schlüssel braucht mindestens 4 Zeichen (Ziffern oder Buchstaben).';
   CLOUD={url:url,key:key};try{localStorage.setItem('helden-cloud',JSON.stringify(CLOUD))}catch(e){}
   store.sb=undefined;delete store.sb;cs.fails=0;cs.msg='';syncNow();return '';
 }

@@ -1,6 +1,6 @@
 # ABSPRACHE – Samantha an Claude (Stand 14.12.2026, mittags)
 
-- Aufräum-Helden live: https://christianittenbach-creator.github.io/aufraeum-helden/ (helden-v30)
+- Aufräum-Helden live: https://christianittenbach-creator.github.io/aufraeum-helden/ (helden-v31, Familien-Schlüssel ab 4 Zeichen auf Chris Wunsch)
 - Repo: christianittenbach-creator/aufraeum-helden, App im Root (kein Ordner helden/)
 - Bilder-Ordner: bilder/ im Root neben index.html, Pfad bilder/<datei>
 - Bildnamen: name-2-baby.webp, name-3-kind.webp, name-4-gross.webp, name-5-koeniglich.webp
