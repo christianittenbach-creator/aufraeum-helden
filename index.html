@@ -1143,6 +1143,10 @@ function vParent(){
 }
 window.__ah={SPEC:SPEC,SPT:SPT,dummy:0,claimLernEi:claimLernEi,leiList:leiList,setLern:function(x){LERN=x},gearOf:gearOf,canUse:canUse,giveLern:giveLern,fetchLern:fetchLern,lern:function(){return LERN},monSvg:monSvg,setNow:function(t){NOWF=t},shopStock:shopStock,shopTags:shopTags,buyOut:buyOut,OUT:OUT,wearSvg:wearSvg,buyB:buyB,canEgg:canEgg,swapTo:swapTo,newEgg:newEgg,isAsleep:isAsleep,eggCost:eggCost,balance:balance,persist:persist,connectCloud:connectCloud,syncNow:syncNow,cs:function(){return cs},exportText:exportText,parseState:parseState,applyState:applyState,syncState:syncState,takenBy:takenBy,SPEC:SPEC,SPT:SPT,pickSpecies:pickSpecies,F:function(){return F},readCode:readCode,makeCode:makeCode,fstats:fstats,ensureKid:ensureKid,minBal:minBal,setPW:function(x){PW=x},balance:balance,logEv:logEv,store:store,confirm:confirm,stateOf:stateOf,tasksFor:tasksFor,go:go,V:function(){return V},stageOf:stageOf,petSvg:petSvg,dkey:dkey,streak:streak,hash:hash};
 initTrack();if(MIG4){store.mf.rewards=Date.now();persist()}if(MIG5){store.mf.tasks=Date.now();persist()}startCloud();probeImgs();
+/* Android-Zurück-Taste: wie der Zurück-Knopf der App, auf der Startseite beendet sie die App */
+(function(){try{history.replaceState({r:1},'');history.pushState({r:2},'')}catch(e){return}
+window.addEventListener('popstate',function(){var b=document.getElementById('bk');
+if(b&&V.v!=='pick'){try{history.pushState({r:2},'')}catch(e){}b.click()}else{history.back()}})})();
 render();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
 })();
