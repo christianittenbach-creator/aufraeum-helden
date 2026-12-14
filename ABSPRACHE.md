@@ -7,9 +7,9 @@
 - Ei = Stufe 1, ohne Bild
 - Format: WebP 256x256, transparent
 - liste.csv: nr,name,datei_basis,typ,selten (selten = Nr. 40-48)
-- Groß: fertig. Kind, Baby, Königlich: in Arbeit
-- Typen: werden nach Name/Idee neu gesetzt, ca. 16 pro Typ, neue liste.csv kommt mit Gesamt-ZIP
-- Lexa live: https://christianittenbach-creator.github.io/lexas-abenteuer/ (lexa-v8)
-- Juli live: https://christianittenbach-creator.github.io/julis-level-up/ (juli-v5)
+- Alle 4 Stufen fertig: 196 WebPs liegen in bilder/
+- Typen neu nach Name/Idee: Sonne 16, Nebel 16, Moos 17 (19 geändert), neue liste.csv in bilder/liste.csv und in der ZIP
+- Lexa live: https://christianittenbach-creator.github.io/lexas-abenteuer/ (lexa-v9)
+- Juli live: https://christianittenbach-creator.github.io/julis-level-up/ (juli-v6)
 - Lexa/Juli: immer auf der Live-index.html aufbauen, nie auf alten Chat-Kopien
 - Nie Familien-Schlüssel oder Geheimes hier
