@@ -194,7 +194,7 @@ var LIB=[
 ];
 /* ---------- Speicher ---------- */
 var KEY='aufraeum-helden-v1';
-var store={pin:null,fails:0,lock:0,tasks:null,done:{},kid:{},days:{},news:{},wk:{},goal:{t:'Familien-Filmabend',n:40},theme:'auto',rewards:null,spent:{},req:{},log:[],conf:{},min:{},minUsed:{},cap:60,rel:{},earn:{},base:{lexa:105,juli:105},drops:{},mig2:0,mig3:0,mig4:0,mod:0,syncTs:0,syncBy:'',syncHash:''};
+var store={pin:null,fails:0,lock:0,tasks:null,done:{},kid:{},days:{},news:{},wk:{},goal:{t:'Familien-Filmabend',n:40},theme:'auto',rewards:null,spent:{},req:{},log:[],conf:{},min:{},minUsed:{},cap:60,rel:{},earn:{},base:{lexa:105,juli:105},drops:{},rst:{},mig2:0,mig3:0,mig4:0,mod:0,syncTs:0,syncBy:'',syncHash:''};
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){for(var k in store){if(raw[k]!==undefined)store[k]=raw[k]}}}catch(e){}
 if(!store.tasks){store.tasks=LIB.map(function(l){return {id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}}})}
 if(!store.rewards)store.rewards=[{id:'r1',t:'Wunsch-Abendessen',c:20},{id:'r2',t:'30 Minuten länger aufbleiben',c:25},{id:'r3',t:'Einmal McDonald\'s',c:40},{id:'r4',t:'Ausflugs-Wunsch',c:60}];
@@ -845,7 +845,7 @@ function vEgg(){
     if(V.sel===null){alert('Tippe zuerst auf ein Ei.');return}
     if(!nm)nm='Flauschi';
     if(V.add){if(!newEgg(V.k,V.sel,nm)){alert('Dafür fehlen noch Sterne.');return}enterKid(V.k);return}
-    store.kid[V.k]={s:pickSpecies(),egg:V.sel,name:nm,pts:0,seen:0};persist();enterKid(V.k);
+    store.kid[V.k]={s:pickSpecies(),egg:V.sel,name:nm,pts:0,seen:0,g:Math.max(Date.now(),((store.rst||{})[V.k]||0)+1)};persist();enterKid(V.k);
   });
 }
 function enterKid(id){
@@ -952,7 +952,7 @@ function initTrack(){lastD={done:Object.assign({},store.done),conf:Object.assign
 function trackChanges(){var n=Date.now();store.mt=store.mt||{};store.mf=store.mf||{};
   ['done','conf'].forEach(function(f){var cur=store[f],prev=lastD[f]||{},k;for(k in cur)if(prev[k]!==cur[k])store.mt[f+'|'+k]=n;for(k in prev)if(!(k in cur))store.mt[f+'|'+k]=n;lastD[f]=Object.assign({},cur)});
   CC.forEach(function(f){var s=JSON.stringify(store[f]);if(lastC[f]!==s){store.mf[f]=n;lastC[f]=s}})}
-function cloudSig(){var d={};CA.concat(['done','conf','log','mt','mf'],CC).forEach(function(f){d[f]=store[f]});return stable(d)}
+function cloudSig(){var d={};CA.concat(['done','conf','log','mt','mf','rst'],CC).forEach(function(f){d[f]=store[f]});return stable(d)}
 function afterPersist(){if(!TRK)return;trackChanges();if(!CLOUD)return;var s=cloudSig();if(s!==cs.sig){cs.sig=s;clearTimeout(cs.timer);cs.timer=setTimeout(syncNow,700)}}
 function dm(r,l,b){
   if(typeof l==='number'&&(r===undefined||typeof r==='number')&&(b===undefined||typeof b==='number'))return (r||0)+(l-(b||0));
@@ -963,6 +963,10 @@ function dm(r,l,b){
 }
 function mergeAll(R,L,B){
   var M={},cut=Date.now()-45*864e5;
+  /* Neu anfangen: Wesen, die älter als der Zurücksetzen-Zeitpunkt sind, werden auf allen Seiten verworfen */
+  var rstM={},q;[R.rst||{},L.rst||{}].forEach(function(m){for(q in m)if(!(q in rstM)||m[q]>rstM[q])rstM[q]=m[q]});
+  var stripKid=function(X){if(!X||!X.kid)return X;var kk={},ch=false,z;for(z in X.kid){if(((X.kid[z]&&X.kid[z].g)||0)<(rstM[z]||0))ch=true;else kk[z]=X.kid[z]}if(!ch)return X;var Y=Object.assign({},X);Y.kid=kk;return Y};
+  R=stripKid(R);L=stripKid(L);B=stripKid(B);M.rst=rstM;
   CA.forEach(function(f){M[f]=dm(R[f],L[f],B&&B[f])});
   var mt={},k;[R.mt||{},L.mt||{}].forEach(function(m){for(k in m)if(!(k in mt)||m[k]>mt[k])mt[k]=m[k]});
   ['done','conf'].forEach(function(f){var o={},rm=R[f]||{},lc=L[f]||{},ks={};Object.keys(rm).concat(Object.keys(lc)).forEach(function(x){ks[x]=1});
@@ -975,9 +979,9 @@ function mergeAll(R,L,B){
   KIDS.forEach(function(x){var d=M.kid&&M.kid[x.id];if(d&&typeof d.hp==='number')d.hp=Math.max(0,Math.min(100,d.hp))});
   return M;
 }
-function localData(){var d={};CA.concat(['done','conf','log','mt','mf'],CC).forEach(function(f){d[f]=clone(store[f])});return d}
+function localData(){var d={};CA.concat(['done','conf','log','mt','mf','rst'],CC).forEach(function(f){d[f]=clone(store[f])});return d}
 function applyMerged(M){
-  CA.concat(['done','conf','mt','mf']).forEach(function(f){store[f]=M[f]||{}});
+  CA.concat(['done','conf','mt','mf','rst']).forEach(function(f){store[f]=M[f]||{}});
   store.log=M.log||[];CC.forEach(function(f){if(M[f]!==undefined)store[f]=M[f]});
   KIDS.forEach(function(x){if(store.kid[x.id])ensureKid(store.kid[x.id])});
   store.sb={};CA.forEach(function(f){store.sb[f]=clone(store[f])});
@@ -1065,7 +1069,7 @@ function vParent(){
     });
     if(!any&&!KIDS.some(function(k){return store.kid[k.id]}))h+='<p class="msg">Die Kinder müssen sich zuerst ein Ei aussuchen.</p>';
     h+='<div class="gh">Aufgaben zurücksetzen</div><p class="msg" style="margin:0 0 6px">Macht die Aufgaben wieder frei. Schon vergebene Sterne bleiben. Von selbst beginnen die Tagesaufgaben um Mitternacht neu und die Wochenaufgaben am Montag um 0 Uhr.</p>'+KIDS.filter(function(k){return store.kid[k.id]}).map(function(k){return '<div class="pr"><span class="tx">'+esc(k.name)+'</span><span style="display:flex;gap:6px"><button class="sm" data-rs="'+k.id+'|d">Heute</button><button class="sm" data-rs="'+k.id+'|w">Woche</button></span></div>'}).join('');
-    h+='<div class="gh">Wesen auffrischen</div>'+KIDS.filter(function(k){return store.kid[k.id]}).map(function(k){var d=store.kid[k.id];return '<div class="pr"><span class="tx">'+esc(d.name)+' ('+k.name+')<br><small style="color:var(--mute)">Lebenskraft '+d.hp+' %</small></span><span style="display:flex;gap:6px"><button class="sm" data-heal="'+k.id+'">Voll heilen</button><button class="sm" data-testg="'+k.id+'">'+(d.pbak!==undefined?'Test beenden':'Test: Groß')+'</button></span></div>'}).join('');
+    h+='<div class="gh">Wesen auffrischen</div>'+KIDS.filter(function(k){return store.kid[k.id]}).map(function(k){var d=store.kid[k.id];return '<div class="pr"><span class="tx">'+esc(d.name)+' ('+k.name+')<br><small style="color:var(--mute)">Lebenskraft '+d.hp+' %</small></span><span style="display:flex;gap:6px"><button class="sm" data-heal="'+k.id+'">Voll heilen</button><button class="sm" data-testg="'+k.id+'">'+(d.pbak!==undefined?'Test beenden':'Test: Groß')+'</button><button class="sm" data-newst="'+k.id+'">Neu anfangen</button></span></div>'}).join('');
   }else if(V.tab==='tasks'){
     h+='<p class="msg" style="margin-top:0">Wer macht was? Tippe auf den Namen, um die Aufgabe ein- oder auszuschalten. Der 📱-Knopf stellt ein, wie viele Handyminuten die Aufgabe bringt (0, 5, 10, 15 oder 30).</p>'+store.tasks.map(function(t){
       return '<div class="pr"><span class="tx">'+esc(t.t)+'<br><small style="color:var(--mute)">'+(t.f==='w'?'wöchentlich':'täglich')+' · +'+t.p+'</small></span><button class="sm'+(t.sh?' on':'')+'" data-sh="'+t.id+'" aria-label="Nur ein Kind pro Tag">'+(t.sh?'🤝 geteilt':'👤 je Kind')+'</button><button class="sm" data-mv="'+t.id+'" aria-label="Handyminuten">📱 '+t.m+'</button>'+KIDS.map(function(k){return '<button class="sm'+(t.k[k.id]?' on':'')+'" style="--c:'+k.c+'" data-tg="'+t.id+'|'+k.id+'">'+k.name+'</button>'}).join('')+(t.c?'<button class="sm" data-del="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>'}).join('')+
@@ -1121,6 +1125,9 @@ function vParent(){
   }
   app.querySelectorAll('[data-testg]').forEach(function(b){b.addEventListener('click',function(){var d=store.kid[b.dataset.testg];if(d.pbak===undefined){d.pbak=d.pts;d.pts=Math.max(d.pts,35);V.msg=d.name+' ist zum Testen Groß. Mit „Test beenden“ geht es zurück.'}else{d.pts=d.pbak;delete d.pbak;V.msg=d.name+' hat wieder den normalen Stand.'}d.seen=stageOf(d.pts);persist();render()})});
   app.querySelectorAll('[data-rs]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.rs.split('|'),n=0;if(!window.confirm((a[1]==='d'?'Alle Tagesaufgaben':'Alle Wochenaufgaben')+' von '+kidOf(a[0]).name+' wieder freigeben?'))return;tasksFor(a[0],a[1]).forEach(function(t){var key=dkey(a[0],t);if(store.done[key]){delete store.done[key];delete store.conf[key];n++}});logEv(a[0],(a[1]==='d'?'Tagesaufgaben':'Wochenaufgaben')+' zurückgesetzt','no');persist();V.msg=n+' Aufgabe'+(n===1?'':'n')+' bei '+kidOf(a[0]).name+' wieder frei.';render()})});
+  app.querySelectorAll('[data-newst]').forEach(function(b){b.addEventListener('click',function(){var id=b.dataset.newst,d=store.kid[id];if(!d)return;var kn=kidOf(id).name,nm=d.name;
+    if(!window.confirm('Wirklich neu anfangen?\n\n'+nm+' ('+kn+') wird mit Stall, Kleidung und Tränken gelöscht, auch auf allen anderen Geräten. '+kn+' sucht sich danach ein neues Ei aus. Die Sterne für Belohnungen und die Aufgaben bleiben.\n\nDas lässt sich nicht rückgängig machen.'))return;
+    ensureKid(d);var old=d.tot;delete store.kid[id];store.spent[id]=(store.spent[id]||0)-old;store.rst=store.rst||{};store.rst[id]=Date.now();store.news[id]=0;store.drops[id]=[];logEv(id,'Wesen '+nm+' gelöscht, neu anfangen','no');persist();V.msg=nm+' ist gelöscht. '+kn+' darf sich ein neues Ei aussuchen.';render()})});
   app.querySelectorAll('[data-heal]').forEach(function(b){b.addEventListener('click',function(){var d=store.kid[b.dataset.heal];ensureKid(d);d.hp=100;d.fed=dayKey();persist();V.msg=d.name+' ist wieder topfit.';render()})});
   app.querySelectorAll('[data-lb]').forEach(function(b){b.addEventListener('click',function(){if(giveLern(b.dataset.lb)){V.msg='Lern-Bonus gegeben: +1 Futter für '+kidOf(b.dataset.lb).name+'.';render()}})});
   function tk(s){var a=s.split('|');return {k:a[0],t:store.tasks.filter(function(x){return x.id===a[1]})[0]}}
