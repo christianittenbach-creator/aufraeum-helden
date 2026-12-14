@@ -190,7 +190,8 @@ var LIB=[
  ['hangen','Wäsche aufhängen oder abnehmen','w',2,0,0],['bad','Waschbecken im Bad putzen','w',2,0,0],['handt','Handtücher wechseln','w',1,0,0],
  ['altpap','Altpapier oder Gelbe Tonne rausbringen','w',2,0,0],['pfand','Pfandflaschen wegbringen','w',2,0,0],['eingang','Eingang und Schuhregal aufräumen','w',1,0,0],
  ['sofa','Sofakissen und Decken ordentlich hinlegen','d',1,0,0],['fernb','Fernbedienungen und Ladekabel an ihren Platz','d',1,0,0],['kruem','Krümel unterm Esstisch mit dem Handfeger aufkehren','d',1,0,0],['bestk','Besteck aus der Spülmaschine einsortieren (ohne scharfe Messer)','d',1,0,0],['waschb','Nach dem Zähneputzen Waschbecken ausspülen','d',1,0,0],['handtb','Handtuch aufhängen statt liegen lassen','d',1,0,0],['bio','Essensreste in den Biomüll','d',1,0,0],['arbfl','Küchenarbeitsfläche abwischen','d',1,0,0],['trink','Wasserflaschen auffüllen und in den Kühlschrank','d',1,0,0],['stifte','Stifte und Malsachen zurück in die Kiste','d',1,0,0],['einkauf','Einkäufe auspacken und einräumen','w',2,0,0],['spiegel','Spiegel im Bad putzen','w',1,0,0],['dusche','Dusche oder Wanne nach dem Baden ausspülen','w',1,0,0],['griffe','Türgriffe und Lichtschalter abwischen','w',1,0,0],['schuhp','Schuhe putzen','w',2,0,0],['socken','Socken aus der Wäsche paaren','w',1,0,0],['schrank','Wäsche in den eigenen Schrank einräumen','w',1,0,0],['schubl','Eine Schublade oder ein Fach ausmisten','w',2,0,0],['spiele','Spiele und Puzzles vollständig in die Schachteln','w',1,0,0],['kuschel','Kuscheltiere sortieren und ordentlich hinsetzen','w',1,0,0],['eimer','Mülleimer im Kinderzimmer leeren','w',1,0,0],['ranzenx','Freitags den Schulranzen komplett ausmisten','w',1,0,0],['zsaug','Eigenes Zimmer saugen','w',2,0,0],['wischen','Küchenboden feucht wischen','w',2,0,0],['mikro','Mikrowelle innen auswischen','w',1,0,0],['katzsp','Katzenspielzeug einsammeln','w',1,0,0],['kratz','Kratzbaum absaugen (Handsauger)','w',1,0,0],['unkraut','Unkraut im Beet zupfen (mit Handschuhen)','w',2,0,0],['bring','Fehlendes in die Einkaufsliste eintragen','w',1,0,0],['briefk','Briefkasten leeren und Post auf den Tisch','d',1,0,0],
- ['katzeb','Katzen bürsten','w',1,0,0],['fenster','Fenster putzen','w',2,1,1],['garten','Im Garten helfen','w',2,0,0],['hof','Hof oder Terrasse fegen','w',2,0,0]
+ ['katzeb','Katzen bürsten','w',1,0,0],['fenster','Fenster putzen','w',2,1,1],['garten','Im Garten helfen','w',2,0,0],['hof','Hof oder Terrasse fegen','w',2,0,0],
+ ['xbaum','Weihnachtsbaum gießen','d',1,1,1]
 ];
 /* ---------- Speicher ---------- */
 var KEY='aufraeum-helden-v1';
@@ -202,12 +203,13 @@ function balance(k){var d=store.kid[k]||{};return (d.tot!==undefined?d.tot:(d.pt
 var PW='';var PARENTS=['Chris','Ariane'];
 function logEv(k,t,e){store.log.push({k:k,t:t,ts:Date.now(),e:e,p:(e==='ok'||e==='no'||e==='gift'||e==='deny'||e==='phone')?PW:''});if(store.log.length>600)store.log.splice(0,store.log.length-600)}
 store.tasks=store.tasks.filter(function(t){return ['auto'].indexOf(t.id)<0});
-LIB.forEach(function(l){if(!store.tasks.some(function(t){return t.id===l[0]}))store.tasks.push({id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}})});
+function addLib(){LIB.forEach(function(l){if(!store.tasks.some(function(t){return t.id===l[0]}))store.tasks.push({id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}})})}
+addLib();
 if(!store.mig2){store.mig2=1;var RN={decke:'Decke vom Boden aufheben und wegpacken',papier:'Papier vom Boden aufheben',saugen:'Wohnzimmer und Küche saugen'};store.tasks.forEach(function(t){if(RN[t.id])t.t=RN[t.id];if(t.id==='fenster')t.k={lexa:true,juli:true};if(['saugfl','spielz','katzeck'].indexOf(t.id)>=0)t.k={lexa:true,juli:true}})}
 if(!store.mig3){store.mig3=1;var PERS=['bett','hw','ranzen','zimmer','waesche','schuhe','kleid','buecher','schreibt','brotd','brief','zaehne','lesen','luft','helfen','rad','handt'];store.tasks.forEach(function(t){if(t.sh===undefined)t.sh=!t.c&&PERS.indexOf(t.id)<0})}
 var MIG4=false;if(!store.mig4){store.mig4=1;store.rewards.forEach(function(r){if(r.id==='r3'&&r.t==='Eis essen gehen'){r.t='Einmal McDonald\'s';r.c=40;MIG4=true}})}
 var MIG5=false;if(!store.mig5){store.mig5=1;store.tasks.forEach(function(t){if(t.id==='decke'&&t.t==='Decke vom Boden aufheben und wegpacken'){t.t='Wolldecke vom Boden aufheben und wegpacken';MIG5=true}})}
-var SHN=['sofa', 'fernb', 'kruem', 'bestk', 'bio', 'arbfl', 'trink', 'einkauf', 'spiegel', 'dusche', 'griffe', 'schuhp', 'socken', 'spiele', 'wischen', 'mikro', 'katzsp', 'kratz', 'unkraut', 'bring', 'briefk'];store.tasks.forEach(function(t){if(t.sh===undefined&&SHN.indexOf(t.id)>=0)t.sh=true});
+var SHN=['sofa', 'fernb', 'kruem', 'bestk', 'bio', 'arbfl', 'trink', 'einkauf', 'spiegel', 'dusche', 'griffe', 'schuhp', 'socken', 'spiele', 'wischen', 'mikro', 'katzsp', 'kratz', 'unkraut', 'bring', 'briefk', 'xbaum'];store.tasks.forEach(function(t){if(t.sh===undefined&&SHN.indexOf(t.id)>=0)t.sh=true});
 store.tasks.forEach(function(t){if(t.m===undefined)t.m=t.f==='w'?(t.p>=2?30:15):5});
 function minBal(k){return (store.min[k]||0)-(store.minUsed[k]||0)}
 var MV=[0,5,10,15,30];
@@ -297,7 +299,8 @@ function petSvg(kid,pts){
 }
 function petScale(st){return [0,.5,.65,.8,.95][st]||1}
 /* ---------- Aufgaben ---------- */
-function tasksFor(kid,f){return store.tasks.filter(function(t){return t.k[kid]&&(!f||t.f===f)})}
+function inSeason(t){if(t.id!=='xbaum')return true;var d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<=6)}
+function tasksFor(kid,f){return store.tasks.filter(function(t){return t.k[kid]&&(!f||t.f===f)&&inSeason(t)})}
 function pk(t){return t.f==='w'?weekKey():dayKey()}
 function dkey(kid,t){return kid+'|'+t.id+'|'+pk(t)}
 function takenBy(kid,t){if(!t.sh)return null;for(var i=0;i<KIDS.length;i++){var o=KIDS[i];if(o.id!==kid&&t.k[o.id]&&stateOf(o.id,t)>0)return o}return null}
@@ -937,6 +940,7 @@ function applyState(o){
   for(var k in o.data){if(NOSYNC.indexOf(k)<0)store[k]=o.data[k]}
   KIDS.forEach(function(x){if(store.kid[x.id])ensureKid(store.kid[x.id])});
   store.mod=o.mod||Date.now();stampSync(o.saved,o.by);
+  addLib();
 }
 function syncState(){if(!store.syncHash)return Object.keys(store.kid).length>0||store.log.length>0;return dhash()!==store.syncHash}
 function fmtT(ts){var d=new Date(ts);return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'. '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
@@ -987,6 +991,7 @@ function applyMerged(M){
   store.sb={};CA.forEach(function(f){store.sb[f]=clone(store[f])});
   lastD={done:Object.assign({},store.done),conf:Object.assign({},store.conf)};CC.forEach(function(f){lastC[f]=JSON.stringify(store[f])});
   cs.sig=cloudSig();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+  addLib();
 }
 function cUrl(p){return CLOUD.url.replace(/\/+$/,'')+'/familie/'+encodeURIComponent(CLOUD.key)+'/'+p+'.json'}
 function pr(o){if(o===null||o===undefined)return undefined;if(Array.isArray(o)){var a=o.map(function(x){var v=pr(x);return v===undefined?null:v});return a.length?a:undefined}if(typeof o==='object'){var r={},n=0;Object.keys(o).forEach(function(k){var v=pr(o[k]);if(v!==undefined){r[k]=v;n++}});return n?r:undefined}return o}
