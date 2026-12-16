@@ -190,27 +190,30 @@ var LIB=[
  ['hangen','Wäsche aufhängen oder abnehmen','w',2,0,0],['bad','Waschbecken im Bad putzen','w',2,0,0],['handt','Handtücher wechseln','w',1,0,0],
  ['altpap','Altpapier oder Gelbe Tonne rausbringen','w',2,0,0],['pfand','Pfandflaschen wegbringen','w',2,0,0],['eingang','Eingang und Schuhregal aufräumen','w',1,0,0],
  ['sofa','Sofakissen und Decken ordentlich hinlegen','d',1,0,0],['fernb','Fernbedienungen und Ladekabel an ihren Platz','d',1,0,0],['kruem','Krümel unterm Esstisch mit dem Handfeger aufkehren','d',1,0,0],['bestk','Besteck aus der Spülmaschine einsortieren (ohne scharfe Messer)','d',1,0,0],['waschb','Nach dem Zähneputzen Waschbecken ausspülen','d',1,0,0],['handtb','Handtuch aufhängen statt liegen lassen','d',1,0,0],['bio','Essensreste in den Biomüll','d',1,0,0],['arbfl','Küchenarbeitsfläche abwischen','d',1,0,0],['trink','Wasserflaschen auffüllen und in den Kühlschrank','d',1,0,0],['stifte','Stifte und Malsachen zurück in die Kiste','d',1,0,0],['einkauf','Einkäufe auspacken und einräumen','w',2,0,0],['spiegel','Spiegel im Bad putzen','w',1,0,0],['dusche','Dusche oder Wanne nach dem Baden ausspülen','w',1,0,0],['griffe','Türgriffe und Lichtschalter abwischen','w',1,0,0],['schuhp','Schuhe putzen','w',2,0,0],['socken','Socken aus der Wäsche paaren','w',1,0,0],['schrank','Wäsche in den eigenen Schrank einräumen','w',1,0,0],['schubl','Eine Schublade oder ein Fach ausmisten','w',2,0,0],['spiele','Spiele und Puzzles vollständig in die Schachteln','w',1,0,0],['kuschel','Kuscheltiere sortieren und ordentlich hinsetzen','w',1,0,0],['eimer','Mülleimer im Kinderzimmer leeren','w',1,0,0],['ranzenx','Freitags den Schulranzen komplett ausmisten','w',1,0,0],['zsaug','Eigenes Zimmer saugen','w',2,0,0],['wischen','Küchenboden feucht wischen','w',2,0,0],['mikro','Mikrowelle innen auswischen','w',1,0,0],['katzsp','Katzenspielzeug einsammeln','w',1,0,0],['kratz','Kratzbaum absaugen (Handsauger)','w',1,0,0],['unkraut','Unkraut im Beet zupfen (mit Handschuhen)','w',2,0,0],['bring','Fehlendes in die Einkaufsliste eintragen','w',1,0,0],['briefk','Briefkasten leeren und Post auf den Tisch','d',1,0,0],
- ['katzeb','Katzen bürsten','w',1,0,0],['fenster','Fenster putzen','w',2,1,1],['garten','Im Garten helfen','w',2,0,0],['hof','Hof oder Terrasse fegen','w',2,0,0],
- ['xbaum','Weihnachtsbaum gießen','d',1,1,1]
+ ['katzeb','Katzen bürsten','w',1,0,0],['fenster','Fenster putzen','w',2,1,1],['garten','Im Garten helfen','w',2,0,0],['hof','Hof oder Terrasse fegen','w',2,0,0]
 ];
 /* ---------- Speicher ---------- */
 var KEY='aufraeum-helden-v1';
-var store={pin:null,fails:0,lock:0,tasks:null,done:{},kid:{},days:{},news:{},wk:{},goal:{t:'Familien-Filmabend',n:40},theme:'auto',rewards:null,spent:{},req:{},log:[],conf:{},min:{},minUsed:{},cap:60,rel:{},earn:{},base:{lexa:105,juli:105},drops:{},rst:{},mig2:0,mig3:0,mig4:0,mod:0,syncTs:0,syncBy:'',syncHash:''};
+var store={pin:null,fails:0,lock:0,tasks:null,done:{},kid:{},days:{},news:{},wk:{},goal:{t:'Familien-Filmabend',n:40},theme:'auto',rewards:null,spent:{},req:{},log:[],conf:{},min:{},minUsed:{},cap:60,rel:{},earn:{},base:{lexa:105,juli:105},drops:{},nostar:{},rst:{},mig2:0,mig3:0,mig4:0,mig5:0,mig6:0,mig7:0,mod:0,syncTs:0,syncBy:'',syncHash:''};
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){for(var k in store){if(raw[k]!==undefined)store[k]=raw[k]}}}catch(e){}
 if(!store.tasks){store.tasks=LIB.map(function(l){return {id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}}})}
 if(!store.rewards)store.rewards=[{id:'r1',t:'Wunsch-Abendessen',c:20},{id:'r2',t:'30 Minuten länger aufbleiben',c:25},{id:'r3',t:'Einmal McDonald\'s',c:40},{id:'r4',t:'Ausflugs-Wunsch',c:60}];
-function balance(k){var d=store.kid[k]||{};return (d.tot!==undefined?d.tot:(d.pts||0))-(store.spent[k]||0)}
+function balance(k){var d=store.kid[k]||{};return (d.tot!==undefined?d.tot:(d.pts||0))-(store.spent[k]||0)-((store.nostar||{})[k]||0)}
 var PW='';var PARENTS=['Chris','Ariane'];
 function logEv(k,t,e){store.log.push({k:k,t:t,ts:Date.now(),e:e,p:(e==='ok'||e==='no'||e==='gift'||e==='deny'||e==='phone')?PW:''});if(store.log.length>600)store.log.splice(0,store.log.length-600)}
 store.tasks=store.tasks.filter(function(t){return ['auto'].indexOf(t.id)<0});
-function addLib(){LIB.forEach(function(l){if(!store.tasks.some(function(t){return t.id===l[0]}))store.tasks.push({id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}})})}
-addLib();
+LIB.forEach(function(l){if(!store.tasks.some(function(t){return t.id===l[0]}))store.tasks.push({id:l[0],t:l[1],f:l[2],p:l[3],k:{lexa:!!l[4],juli:!!l[5]}})});
 if(!store.mig2){store.mig2=1;var RN={decke:'Decke vom Boden aufheben und wegpacken',papier:'Papier vom Boden aufheben',saugen:'Wohnzimmer und Küche saugen'};store.tasks.forEach(function(t){if(RN[t.id])t.t=RN[t.id];if(t.id==='fenster')t.k={lexa:true,juli:true};if(['saugfl','spielz','katzeck'].indexOf(t.id)>=0)t.k={lexa:true,juli:true}})}
 if(!store.mig3){store.mig3=1;var PERS=['bett','hw','ranzen','zimmer','waesche','schuhe','kleid','buecher','schreibt','brotd','brief','zaehne','lesen','luft','helfen','rad','handt'];store.tasks.forEach(function(t){if(t.sh===undefined)t.sh=!t.c&&PERS.indexOf(t.id)<0})}
 var MIG4=false;if(!store.mig4){store.mig4=1;store.rewards.forEach(function(r){if(r.id==='r3'&&r.t==='Eis essen gehen'){r.t='Einmal McDonald\'s';r.c=40;MIG4=true}})}
 var MIG5=false;if(!store.mig5){store.mig5=1;store.tasks.forEach(function(t){if(t.id==='decke'&&t.t==='Decke vom Boden aufheben und wegpacken'){t.t='Wolldecke vom Boden aufheben und wegpacken';MIG5=true}})}
-var SHN=['sofa', 'fernb', 'kruem', 'bestk', 'bio', 'arbfl', 'trink', 'einkauf', 'spiegel', 'dusche', 'griffe', 'schuhp', 'socken', 'spiele', 'wischen', 'mikro', 'katzsp', 'kratz', 'unkraut', 'bring', 'briefk', 'xbaum'];store.tasks.forEach(function(t){if(t.sh===undefined&&SHN.indexOf(t.id)>=0)t.sh=true});
+var SHN=['sofa', 'fernb', 'kruem', 'bestk', 'bio', 'arbfl', 'trink', 'einkauf', 'spiegel', 'dusche', 'griffe', 'schuhp', 'socken', 'spiele', 'wischen', 'mikro', 'katzsp', 'kratz', 'unkraut', 'bring', 'briefk'];store.tasks.forEach(function(t){if(t.sh===undefined&&SHN.indexOf(t.id)>=0)t.sh=true});
 store.tasks.forEach(function(t){if(t.m===undefined)t.m=t.f==='w'?(t.p>=2?30:15):5});
+var HM={saus:2,zimmer:2,spielz:2,sein:2,katzeck:2,tdeck:2},SX=['klo','muell','zusam','bad','bettw','saus'],RX={r1:[20,3],r2:[25,4],r3:[40,6],r4:[60,10]};
+function hOf(t){return t.h!==undefined?t.h:t.p}
+function sOf(t){return t.s||0}
+function migTasks(){if(!store.mig7&&store.tasks){store.mig7=1;if(!store.tasks.some(function(x){return x.id==='jacke'}))store.tasks.push({id:'jacke',t:'Jacke aufhängen',f:'d',p:1,m:5,h:1,s:0,c:true,sh:false,k:{lexa:true,juli:true}})}if(!store.mig6&&store.tasks){store.mig6=1;store.tasks.forEach(function(x){if(x.id==='hw'&&x.k)x.k.lexa=false})}if(store.tasks){store.tasks.forEach(function(x){if(x.id==='xbaum'){x.id='baum';x.t='Weihnachtsbaum gießen';x.sh=true}});if(!store.tasks.some(function(x){return x.id==='baum'}))store.tasks.push({id:'baum',t:'Weihnachtsbaum gießen',f:'d',p:1,m:5,h:2,s:0,c:true,sh:true,k:{lexa:true,juli:true}})}(store.tasks||[]).forEach(function(t){if(t.id==='pflanz'&&(t.t==='Pflanzen gießen'||t.t==='Zimmerpflanzen gießen (nicht den Weihnachtsbaum!)'))t.t='Pflanzen gießen (ohne Weihnachtsbaum)';if(t.h===undefined)t.h=t.c?(t.f==='w'?3:1):t.f==='w'?(t.p>=2?3:2):(HM[t.id]||1);if(t.s===undefined)t.s=SX.indexOf(t.id)>=0?1:0});(store.rewards||[]).forEach(function(r){var x=RX[r.id];if(x&&r.c===x[0])r.c=x[1]})}
+migTasks();
 function minBal(k){return (store.min[k]||0)-(store.minUsed[k]||0)}
 var MV=[0,5,10,15,30];
 function relToday(k){return ((store.rel[k]||{})[dayKey()])||0}
@@ -299,8 +302,7 @@ function petSvg(kid,pts){
 }
 function petScale(st){return [0,.5,.65,.8,.95][st]||1}
 /* ---------- Aufgaben ---------- */
-function inSeason(t){if(t.id!=='xbaum')return true;var d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<=6)}
-function tasksFor(kid,f){return store.tasks.filter(function(t){return t.k[kid]&&(!f||t.f===f)&&inSeason(t)})}
+function tasksFor(kid,f){return store.tasks.filter(function(t){return t.k[kid]&&(!f||t.f===f)})}
 function pk(t){return t.f==='w'?weekKey():dayKey()}
 function dkey(kid,t){return kid+'|'+t.id+'|'+pk(t)}
 function takenBy(kid,t){if(!t.sh)return null;for(var i=0;i<KIDS.length;i++){var o=KIDS[i];if(o.id!==kid&&t.k[o.id]&&stateOf(o.id,t)>0)return o}return null}
@@ -309,7 +311,7 @@ function confirm(kid,t){
   if(stateOf(kid,t)!==1)return;
   store.done[dkey(kid,t)]=2;store.conf[dkey(kid,t)]=PW+'|'+Date.now();store.min[kid]=(store.min[kid]||0)+(t.m||0);store.earn[kid]=store.earn[kid]||{};store.earn[kid][dayKey()]=earnToday(kid)+(t.m||0);logEv(kid,t.t,'ok');
   var d=store.kid[kid];if(!d)return;
-  ensureKid(d);d.pts+=t.p;d.tot+=t.p;d.mat+=t.p;d.fed=dayKey();d.hp=Math.min(100,d.hp+((d.build.nest||d.build.stall)?16:12)*t.p);if(d.build.dach)d.stall.forEach(function(w){w.hp=Math.min(100,(w.hp||0)+4*t.p)});if(d.build.krippe&&d.krippeDay!==dayKey()){var hu=d.stall.slice().sort(function(a,b){return String(a.fed).localeCompare(String(b.fed))})[0];if(hu){hu.fed=dayKey();d.krippeDay=dayKey()}}if(t.p>=2)dropItem(kid);store.news[kid]=(store.news[kid]||0)+t.p;
+  ensureKid(d);d.pts+=t.p;d.tot+=t.p;d.mat+=hOf(t);store.nostar=store.nostar||{};store.nostar[kid]=(store.nostar[kid]||0)+(t.p-sOf(t));d.fed=dayKey();d.hp=Math.min(100,d.hp+((d.build.nest||d.build.stall)?16:12)*t.p);if(d.build.dach)d.stall.forEach(function(w){w.hp=Math.min(100,(w.hp||0)+4*t.p)});if(d.build.krippe&&d.krippeDay!==dayKey()){var hu=d.stall.slice().sort(function(a,b){return String(a.fed).localeCompare(String(b.fed))})[0];if(hu){hu.fed=dayKey();d.krippeDay=dayKey()}}if(t.p>=2)dropItem(kid);store.news[kid]=(store.news[kid]||0)+t.p;
   store.wk[weekKey()]=(store.wk[weekKey()]||0)+t.p;
   store.days[kid]=store.days[kid]||{};store.days[kid][dayKey()]=(store.days[kid][dayKey()]||0)+1;
 }
@@ -341,7 +343,7 @@ function chk(s){var h=7;s='wesen!'+s;for(var i=0;i<s.length;i++)h=(h*31+s.charCo
 function sch(s){return CH[Math.floor(s/36)]+CH[s%36]}
 function makeCode(kid){var d=store.kid[kid],st=stageOf(d.pts),nm=cnorm(d.name);return sch(d.s)+st+'-'+nm+'-'+chk(sch(d.s)+st+nm)}
 function readCode(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<6)return null;var s=CH.indexOf(c[0])*36+CH.indexOf(c[1]),st=+c[2],nm=c.slice(3,-2),ck=c.slice(-2);if(s<0||s>=SPEC.length||!(st>=1&&st<=4)||!nm)return null;if(chk(c.slice(0,3)+nm)!==ck)return null;return {s:s,st:st,name:nm.charAt(0)+nm.slice(1).toLowerCase()}}
-var WF=['s','egg','name','pts','seen','hp','wins','losses','fed','wear'],STALL_COST=[0,25,35,45,60],STALL_MAX=5,SLEEP_DAYS=7;
+var WF=['s','egg','name','pts','seen','hp','wins','losses','fed','wear'],STALL_COST=[0,4,6,8,12],STALL_MAX=5,SLEEP_DAYS=7;
 function daysSince(s){return Math.floor((Date.now()-new Date((s||dayKey())+'T12:00:00').getTime())/864e5)}
 function sleepDays(o){return SLEEP_DAYS+((o&&o.build&&o.build.wasser)?3:0)}
 function sleepLeft(w,o){return sleepDays(o||w)-daysSince(w.fed)}
@@ -860,7 +862,7 @@ function rewHtml(kid){
   var bal=balance(kid),rq=store.req[kid]||[];
   return '<div class="gh">Belohnungen · ⭐ '+bal+' Sterne</div>'+store.rewards.map(function(r){
     var asked=rq.indexOf(r.id)>=0,can=bal>=r.c;
-    return '<button class="t'+(asked?' w1':'')+'" data-rw="'+r.id+'"'+((can&&!asked)?'':' disabled')+'><span class="ck">'+(asked?'…':'⭐')+'</span><span><span class="tx">'+esc(r.t)+'</span><small>'+(asked?'angefragt, Mama oder Papa entscheiden':can?'Tippe zum Wünschen':'Dir fehlen noch '+(r.c-bal)+' Sterne')+'</small></span><span class="pt">'+r.c+'⭐</span></button>'}).join('')+'<p class="msg">Handyzeit sammelst du mit Aufgaben. Mama oder Papa geben sie in 15-Minuten-Schritten frei. Sterne gibt es für jede bestätigte Aufgabe. Dein Wesen behält sein Wachstum, auch wenn du Sterne ausgibst.</p>';
+    return '<button class="t'+(asked?' w1':'')+'" data-rw="'+r.id+'"'+((can&&!asked)?'':' disabled')+'><span class="ck">'+(asked?'…':'⭐')+'</span><span><span class="tx">'+esc(r.t)+'</span><small>'+(asked?'angefragt, Mama oder Papa entscheiden':can?'Tippe zum Wünschen':'Dir fehlen noch '+(r.c-bal)+' Sterne')+'</small></span><span class="pt">'+r.c+'⭐</span></button>'}).join('')+'<p class="msg">Handyzeit sammelst du mit Aufgaben. Mama oder Papa geben sie in 15-Minuten-Schritten frei. Sterne gibt es nur für besondere Aufgaben (⭐ bei der Aufgabe). Dein Wesen behält sein Wachstum, auch wenn du Sterne ausgibst.</p>';
 }
 function vKid(){
   var k=kidOf(V.k),d=store.kid[V.k],st=stageOf(d.pts),nxt=TH[st+1],prev=TH[st];
@@ -871,13 +873,13 @@ function vKid(){
     var ts=tasksFor(V.k,f);if(!ts.length)return '';
     return '<div class="gh">'+title+'</div>'+ts.map(function(t){var s=stateOf(V.k,t),tk=s===0?takenBy(V.k,t):null;
       if(tk)return '<div class="t" style="opacity:.55"><span class="ck">🔒</span><span><span class="tx">'+esc(t.t)+'</span><small>'+esc(tk.name)+' hat das schon gemacht</small></span><span class="pt"></span></div>';
-      return '<button class="t w'+s+'" data-id="'+t.id+'"><span class="ck">'+(s===2?'✓':s===1?'…':'')+'</span><span><span class="tx">'+esc(t.t)+'</span>'+(s===1?'<small>wartet auf Mama oder Papa</small>':s===2?'<small>bestätigt '+whoTxt(store.conf[dkey(V.k,t)])+'</small>':'')+'</span><span class="pt">+'+t.p+(t.m?' · 📱'+t.m:'')+'</span></button>'}).join('');
+      return '<button class="t w'+s+'" data-id="'+t.id+'"><span class="ck">'+(s===2?'✓':s===1?'…':'')+'</span><span><span class="tx">'+esc(t.t)+'</span>'+(s===1?'<small>wartet auf Mama oder Papa</small>':s===2?'<small>bestätigt '+whoTxt(store.conf[dkey(V.k,t)])+'</small>':'')+'</span><span class="pt" style="text-align:right;line-height:1.35">'+(sOf(t)?'⭐'+sOf(t)+' ':'')+'🪵'+hOf(t)+(t.m?'<br>📱'+t.m+' Min':'')+'</span></button>'}).join('');
   }
   app.innerHTML='<div '+sty(k)+'><div class="top"><button class="back" id="bk">‹ Zurück</button><div style="display:flex;gap:8px">'+themeBtn()+''+elternBtn()+'</div></div>'+
    (V.grew?'<div class="news">🎉 '+esc(d.name)+' ist gewachsen: '+SN[st]+'!</div>':'')+(V.nw>0?'<div class="news">'+esc(d.name)+' hat '+V.nw+' Futter bekommen und fühlt sich besser! 🍎</div>':'')+((V.dr&&V.dr.length)?'<div class="news">Neu im Rucksack: '+V.dr.map(function(i){return ITN[i]}).join(', ')+'</div>':'')+
    '<div class="stage'+(V.nw>0||V.grew?' bounce':'')+'"><div class="scene">'+sceneBack(d)+'<div class="pet" style="width:'+Math.round(30+st*3.5)+'%">'+petSvg(V.k,d.pts)+'</div>'+sceneFront(d)+'</div><h2>'+esc(d.name)+'</h2><span class="bubble">'+say+'</span>'+bar+'</div>'+
    fightHtml(V.k)+leiHtml(V.k)+stallHtml(V.k)+shopHtml(V.k)+wardrobeHtml(V.k)+buildHtml(V.k)+'<div class="chips"><span class="chip">📱 <b>'+Math.max(0,minBal(V.k))+'</b> Min</span><span class="chip">Sterne <b>'+balance(V.k)+'</b></span><span class="chip">Futter gesamt <b>'+(d.tot!==undefined?d.tot:d.pts)+'</b></span><span class="chip">Heute <b>'+dn+'</b> von '+td+'</span><span class="chip">🔥 <b>'+streak(V.k)+'</b> Tage</span></div>'+
-   goalHtml()+list('d','Heute')+list('w','Diese Woche')+rewHtml(V.k)+'<p class="msg">Hake ab, was du geschafft hast. Mama oder Papa schauen nach und füttern dann dein Wesen.</p></div>';
+   goalHtml()+'<p class="msg" style="font-size:.85rem">Für jede bestätigte Aufgabe bekommst du 🪵 Holz und 📱 Handy-Minuten, dein Wesen bekommt Futter. ⭐ Sterne gibt es nur bei besonderen Aufgaben. Die Zahlen stehen rechts bei der Aufgabe.</p>'+list('d','Heute')+list('w','Diese Woche')+rewHtml(V.k)+'<p class="msg">Hake ab, was du geschafft hast. Mama oder Papa schauen nach und füttern dann dein Wesen.</p></div>';
   $('#bk').addEventListener('click',function(){go('pick')});
   bindTheme();bindEltern();bindFight();bindStall();bindBuild();bindShop();
   app.querySelectorAll('[data-rw]').forEach(function(b){b.addEventListener('click',function(){var r=store.rewards.filter(function(x){return x.id===b.dataset.rw})[0];if(!r||balance(V.k)<r.c)return;store.req[V.k]=store.req[V.k]||[];if(store.req[V.k].indexOf(r.id)<0){store.req[V.k].push(r.id);logEv(V.k,r.t,'wish')}persist();var y=window.scrollY;render();window.scrollTo(0,y)})});
@@ -940,7 +942,6 @@ function applyState(o){
   for(var k in o.data){if(NOSYNC.indexOf(k)<0)store[k]=o.data[k]}
   KIDS.forEach(function(x){if(store.kid[x.id])ensureKid(store.kid[x.id])});
   store.mod=o.mod||Date.now();stampSync(o.saved,o.by);
-  addLib();
 }
 function syncState(){if(!store.syncHash)return Object.keys(store.kid).length>0||store.log.length>0;return dhash()!==store.syncHash}
 function fmtT(ts){var d=new Date(ts);return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'. '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
@@ -948,7 +949,7 @@ function fmtT(ts){var d=new Date(ts);return pad2(d.getDate())+'.'+pad2(d.getMont
 var DEF_URL='https://aufraeum-helden-default-rtdb.europe-west1.firebasedatabase.app';
 var CLOUD=null;try{CLOUD=JSON.parse(localStorage.getItem('helden-cloud')||'null')}catch(e){}
 var DEV=(function(){try{var d=localStorage.getItem('helden-dev');if(!d){d='d'+Math.random().toString(36).slice(2,8);localStorage.setItem('helden-dev',d)}return d}catch(e){return 'd'+Math.random().toString(36).slice(2,8)}})();
-var CA=['kid','spent','req','min','minUsed','wk','days','news','earn','rel','drops'],CC=['tasks','rewards','goal','cap','base','pin'];
+var CA=['kid','spent','req','min','minUsed','wk','days','news','earn','rel','drops','nostar'],CC=['tasks','rewards','goal','cap','base','pin'];
 var TRK=false,lastC={},lastD={},cs={busy:false,again:false,timer:null,sig:'',remoteT:0,msg:'',ok:0,noEtag:false,fails:0};
 function clone(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))}
 function stable(o){if(o===null||typeof o!=='object')return JSON.stringify(o);if(Array.isArray(o))return '['+o.map(stable).join(',')+']';return '{'+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+stable(o[k])}).join(',')+'}'}
@@ -986,12 +987,11 @@ function mergeAll(R,L,B){
 function localData(){var d={};CA.concat(['done','conf','log','mt','mf','rst'],CC).forEach(function(f){d[f]=clone(store[f])});return d}
 function applyMerged(M){
   CA.concat(['done','conf','mt','mf','rst']).forEach(function(f){store[f]=M[f]||{}});
-  store.log=M.log||[];CC.forEach(function(f){if(M[f]!==undefined)store[f]=M[f]});
+  store.log=M.log||[];CC.forEach(function(f){if(M[f]!==undefined)store[f]=M[f]});migTasks();
   KIDS.forEach(function(x){if(store.kid[x.id])ensureKid(store.kid[x.id])});
   store.sb={};CA.forEach(function(f){store.sb[f]=clone(store[f])});
   lastD={done:Object.assign({},store.done),conf:Object.assign({},store.conf)};CC.forEach(function(f){lastC[f]=JSON.stringify(store[f])});
   cs.sig=cloudSig();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
-  addLib();
 }
 function cUrl(p){return CLOUD.url.replace(/\/+$/,'')+'/familie/'+encodeURIComponent(CLOUD.key)+'/'+p+'.json'}
 function pr(o){if(o===null||o===undefined)return undefined;if(Array.isArray(o)){var a=o.map(function(x){var v=pr(x);return v===undefined?null:v});return a.length?a:undefined}if(typeof o==='object'){var r={},n=0;Object.keys(o).forEach(function(k){var v=pr(o[k]);if(v!==undefined){r[k]=v;n++}});return n?r:undefined}return o}
@@ -1076,8 +1076,8 @@ function vParent(){
     h+='<div class="gh">Aufgaben zurücksetzen</div><p class="msg" style="margin:0 0 6px">Macht die Aufgaben wieder frei. Schon vergebene Sterne bleiben. Von selbst beginnen die Tagesaufgaben um Mitternacht neu und die Wochenaufgaben am Montag um 0 Uhr.</p>'+KIDS.filter(function(k){return store.kid[k.id]}).map(function(k){return '<div class="pr"><span class="tx">'+esc(k.name)+'</span><span style="display:flex;gap:6px"><button class="sm" data-rs="'+k.id+'|d">Heute</button><button class="sm" data-rs="'+k.id+'|w">Woche</button></span></div>'}).join('');
     h+='<div class="gh">Wesen auffrischen</div>'+KIDS.filter(function(k){return store.kid[k.id]}).map(function(k){var d=store.kid[k.id];return '<div class="pr"><span class="tx">'+esc(d.name)+' ('+k.name+')<br><small style="color:var(--mute)">Lebenskraft '+d.hp+' %</small></span><span style="display:flex;gap:6px"><button class="sm" data-heal="'+k.id+'">Voll heilen</button><button class="sm" data-testg="'+k.id+'">'+(d.pbak!==undefined?'Test beenden':'Test: Groß')+'</button><button class="sm" data-newst="'+k.id+'">Neu anfangen</button></span></div>'}).join('');
   }else if(V.tab==='tasks'){
-    h+='<p class="msg" style="margin-top:0">Wer macht was? Tippe auf den Namen, um die Aufgabe ein- oder auszuschalten. Der 📱-Knopf stellt ein, wie viele Handyminuten die Aufgabe bringt (0, 5, 10, 15 oder 30).</p>'+store.tasks.map(function(t){
-      return '<div class="pr"><span class="tx">'+esc(t.t)+'<br><small style="color:var(--mute)">'+(t.f==='w'?'wöchentlich':'täglich')+' · +'+t.p+'</small></span><button class="sm'+(t.sh?' on':'')+'" data-sh="'+t.id+'" aria-label="Nur ein Kind pro Tag">'+(t.sh?'🤝 geteilt':'👤 je Kind')+'</button><button class="sm" data-mv="'+t.id+'" aria-label="Handyminuten">📱 '+t.m+'</button>'+KIDS.map(function(k){return '<button class="sm'+(t.k[k.id]?' on':'')+'" style="--c:'+k.c+'" data-tg="'+t.id+'|'+k.id+'">'+k.name+'</button>'}).join('')+(t.c?'<button class="sm" data-del="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>'}).join('')+
+    h+='<p class="msg" style="margin-top:0">Wer macht was? Tippe auf den Namen, um die Aufgabe ein- oder auszuschalten. Die Knöpfe stellen ein, was die Aufgabe bringt: 📱 Handyminuten (0, 5, 10, 15 oder 30), 🪵 Holz (1 bis 5) und ⭐ Sterne (0 bis 3, nur für besondere Aufgaben). Futter fürs Wesen gibt es immer.</p>'+store.tasks.map(function(t){
+      return '<div class="pr"><span class="tx">'+esc(t.t)+'<br><small style="color:var(--mute)">'+(t.f==='w'?'wöchentlich':'täglich')+' · Futter +'+t.p+'</small></span><button class="sm'+(t.sh?' on':'')+'" data-sh="'+t.id+'" aria-label="Nur ein Kind pro Tag">'+(t.sh?'🤝 geteilt':'👤 je Kind')+'</button><button class="sm" data-mv="'+t.id+'" aria-label="Handyminuten">📱 '+t.m+'</button><button class="sm" data-hv="'+t.id+'" aria-label="Holz">🪵 '+hOf(t)+'</button><button class="sm'+(sOf(t)?' on':'')+'" data-sv="'+t.id+'" aria-label="Sterne">⭐ '+sOf(t)+'</button>'+KIDS.map(function(k){return '<button class="sm'+(t.k[k.id]?' on':'')+'" style="--c:'+k.c+'" data-tg="'+t.id+'|'+k.id+'">'+k.name+'</button>'}).join('')+(t.c?'<button class="sm" data-del="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>'}).join('')+
     '<div class="gh">Neue Aufgabe</div><input class="tin" id="nt" maxlength="50" placeholder="z. B. Fahrrad abstellen"><div class="row"><button class="sm on" id="nf" data-f="d" style="--c:#17a58f">täglich</button><button class="sm" id="nw" style="--c:#17a58f">wöchentlich</button></div><div class="row"><button class="btn" id="add">Hinzufügen</button></div>';
   }else if(V.tab==='log'){
     var f=V.f||'all',EV={phone:'📱 Handyzeit freigegeben',tick:'abgehakt',ok:'bestätigt ✓',no:'nicht ok',untick:'Haken entfernt',wish:'wünscht sich',gift:'gewährt',deny:'abgelehnt'},td=dayKey();
@@ -1139,6 +1139,9 @@ function vParent(){
   app.querySelectorAll('[data-ph]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.ph.split('|'),n=+a[1];if(minBal(a[0])<n||relToday(a[0])+n>store.cap)return;store.minUsed[a[0]]=(store.minUsed[a[0]]||0)+n;store.rel[a[0]]=store.rel[a[0]]||{};store.rel[a[0]][dayKey()]=relToday(a[0])+n;logEv(a[0],n+' Minuten','phone');persist();V.msg=n+' Min für '+kidOf(a[0]).name+' freigegeben. Bitte jetzt in Family Link eintragen!';render()})});
   app.querySelectorAll('[data-pg]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.pg.split('|'),n=+a[1];store.minUsed[a[0]]=(store.minUsed[a[0]]||0)+n;store.rel[a[0]]=store.rel[a[0]]||{};store.rel[a[0]][dayKey()]=Math.max(0,relToday(a[0])+n);logEv(a[0],(n>0?'Schon gegeben: +':'Korrektur: ')+n+' Min (außerhalb der App)','phone');persist();var y=window.scrollY;render();window.scrollTo(0,y)})});
   app.querySelectorAll('[data-mv]').forEach(function(b){b.addEventListener('click',function(){var t=store.tasks.filter(function(x){return x.id===b.dataset.mv})[0],i=MV.indexOf(t.m);t.m=MV[(i+1)%MV.length];persist();var y=window.scrollY;render();window.scrollTo(0,y)})});
+  app.querySelectorAll('[data-hv]').forEach(function(b){b.addEventListener('click',function(){var t=store.tasks.filter(function(x){return x.id===b.dataset.hv})[0];t.h=hOf(t)>=5?1:hOf(t)+1;persist();var y=window.scrollY;render();window.scrollTo(0,y)})});
+  app.querySelectorAll('[data-sv]').forEach(function(b){b.addEventListener('click',function(){var t=store.tasks.filter(function(x){return x.id===b.dataset.sv})[0];t.s=sOf(t)>=3?0:sOf(t)+1;persist();var y=window.scrollY;render();window.scrollTo(0,y)})});
+  app.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){V.f=b.dataset.f;render()})});
   app.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){V.f=b.dataset.f;render()})});
   app.querySelectorAll('[data-rg]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.rg.split('|'),r=store.rewards.filter(function(x){return x.id===a[1]})[0];if(r&&balance(a[0])>=r.c){store.spent[a[0]]=(store.spent[a[0]]||0)+r.c;logEv(a[0],r.t,'gift');V.msg='Gewährt: '+r.t+'. '+(/handy/i.test(r.t)?'Bitte jetzt in Family Link freigeben!':'Bitte jetzt einlösen!')}store.req[a[0]]=(store.req[a[0]]||[]).filter(function(x){return x!==a[1]});persist();render()})});
   app.querySelectorAll('[data-rn]').forEach(function(b){b.addEventListener('click',function(){var a=b.dataset.rn.split('|'),r=store.rewards.filter(function(x){return x.id===a[1]})[0];if(r)logEv(a[0],r.t,'deny');store.req[a[0]]=(store.req[a[0]]||[]).filter(function(x){return x!==a[1]});persist();render()})});
@@ -1152,7 +1155,7 @@ function vParent(){
   app.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){store.tasks=store.tasks.filter(function(x){return x.id!==b.dataset.del});persist();render()})});
   var fr='d';
   if($('#nf')){$('#nf').addEventListener('click',function(){fr='d';$('#nf').classList.add('on');$('#nw').classList.remove('on')});$('#nw').addEventListener('click',function(){fr='w';$('#nw').classList.add('on');$('#nf').classList.remove('on')})}
-  if($('#add'))$('#add').addEventListener('click',function(){var t=$('#nt').value.trim();if(!t)return;store.tasks.push({id:'c'+Date.now(),t:t,f:fr,p:fr==='w'?2:1,m:fr==='w'?30:5,c:true,sh:false,k:{lexa:true,juli:true}});persist();V.msg='Aufgabe hinzugefügt (für beide eingeschaltet).';render()});
+  if($('#add'))$('#add').addEventListener('click',function(){var t=$('#nt').value.trim();if(!t)return;store.tasks.push({id:'c'+Date.now(),t:t,f:fr,p:fr==='w'?2:1,h:fr==='w'?3:1,s:0,m:fr==='w'?30:5,c:true,sh:false,k:{lexa:true,juli:true}});persist();V.msg='Aufgabe hinzugefügt (für beide eingeschaltet).';render()});
   if($('#gs'))$('#gs').addEventListener('click',function(){var n=parseInt($('#gn').value,10);if(!(n>=5))n=40;store.goal={t:$('#gt').value.trim()||'Familien-Belohnung',n:n};var cp=parseInt($('#gc').value,10);store.cap=cp>=0?cp:60;var bl=parseInt($('#bl').value,10),bj=parseInt($('#bj').value,10);store.base={lexa:bl>=0?bl:105,juli:bj>=0?bj:105};persist();V.msg='Wochenziel gespeichert.';render()});
   app.querySelectorAll('[data-own]').forEach(function(b){b.addEventListener('click',function(){OWN=b.dataset.own;try{localStorage.setItem('helden-own',OWN)}catch(e){}render()})});
   if($('#np'))$('#np').addEventListener('click',function(){go('pin',{mode:'set1',after:'pin'})});
